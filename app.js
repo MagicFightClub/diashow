@@ -73,7 +73,18 @@ function albumMenu(id){album(id).then(a=>{const b=oeffne(`<h2>${esc(a.name)}</h2
 
 // ---------- Fotos hinzufügen ----------
 function waehle(){waehler.value='';waehler.click()}
-waehler.onchange=async()=>{const fs=[...waehler.files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));if(!fs.length||ansicht.art!=='album')return;
+// Auswahl prüfen: alle Fotos sind angehakt, einzelne lassen sich abwählen
+function pruefeAuswahl(fs){return new Promise(fertig=>{if(fs.length<2)return fertig(fs);const an=fs.map(()=>true),urls=fs.map(f=>URL.createObjectURL(f));let erg=null;
+ const m=oeffne(`<h2>Auswahl prüfen<button data-x>Abbrechen</button></h2><div class="auswahlknoepfe"><button class="knopf" data-alle>Alle</button><button class="knopf" data-keine>Keine</button></div>
+  <div class="raster auswahl">${fs.map((f,i)=>`<button data-i="${i}" class="an"><img decoding="async" src="${urls[i]}" alt=""><span class="haken">✓</span></button>`).join('')}</div>
+  <button class="knopf haupt voll" data-ok></button>`,()=>{urls.forEach(u=>URL.revokeObjectURL(u));fertig(erg||[])});
+ const ok=m.querySelector('[data-ok]'),knoepfe=[...m.querySelectorAll('.auswahl button')];
+ const zeige=()=>{knoepfe.forEach((k,i)=>k.classList.toggle('an',an[i]));const n=an.filter(Boolean).length;ok.textContent=n?`${n} ${n===1?'Foto':'Fotos'} hinzufügen`:'Nichts ausgewählt';ok.disabled=!n};
+ knoepfe.forEach((k,i)=>k.onclick=()=>{an[i]=!an[i];zeige()});
+ m.querySelector('[data-alle]').onclick=()=>{an.fill(true);zeige()};m.querySelector('[data-keine]').onclick=()=>{an.fill(false);zeige()};
+ m.querySelector('[data-x]').onclick=()=>schliesse();ok.onclick=()=>{erg=fs.filter((f,i)=>an[i]);schliesse()};zeige()})}
+waehler.onchange=async()=>{let fs=[...waehler.files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));if(!fs.length||ansicht.art!=='album')return;
+ fs=await pruefeAuswahl(fs);if(!fs.length)return;
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  const p=document.createElement('div');p.className='fortschritt';document.body.append(p);let n=0,fehler=0;const basis=Date.now();
  for(const f of fs){p.innerHTML=`Fotos werden übernommen … ${n} von ${fs.length}<i style="width:${n/fs.length*100}%"></i>`;
@@ -95,7 +106,8 @@ async function starte(id,ab){const basis=id==='fav'?await alleFavs():await bilde
  else if(ab>0)l=l.slice(ab).concat(l.slice(0,ab));
  voll=l;querJetzt=istQuer();liste=passend(voll,erst);idx=0;
  pausiert=false;$('#pausiert').hidden=true;$('#leiste [data-a=pause]').textContent='❚❚';wendeAn();show.hidden=false;
- try{if(show.requestFullscreen&&!document.fullscreenElement)show.requestFullscreen().catch(()=>{})}catch(e){}
+ // Vollbild: iPad kennt nur die webkit-Variante; das iPhone erlaubt Web-Apps keinen echten Vollbildmodus
+ try{const d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}}catch(e){}
  wach();zeige(idx)}
 async function zeige(i){if(!liste.length)return ende();const n=liste.length;i=((i%n)+n)%n;idx=i;const meine=++nr,neu=aktiv==='A'?'B':'A',eb=$('#eb'+neu),img=eb.querySelector('img');
  clearTimeout(timer);const u=URL.createObjectURL(liste[i].blob);img.src=u;try{await img.decode()}catch(e){}
@@ -111,7 +123,7 @@ addEventListener('resize',()=>{if(show.hidden||!voll.length||istQuer()===querJet
  const i=liste.indexOf(akt);if(i>=0){idx=i;return}let k=voll.indexOf(akt);for(let n=0;n<voll.length;n++){k=(k+1)%voll.length;const j=liste.indexOf(voll[k]);if(j>=0){zeige(j);return}}zeige(0)});
 function setzePause(p){pausiert=p;$('#pausiert').hidden=!p;$('#leiste [data-a=pause]').textContent=p?'▶':'❚❚';plane()}
 function ende(){clearTimeout(timer);clearInterval(gifT);nr++;show.hidden=true;show.classList.remove('leiste');['A','B'].forEach(k=>{$('#eb'+k).classList.remove('an');$('#eb'+k+' img').removeAttribute('src');if(ebUrl[k])URL.revokeObjectURL(ebUrl[k]);ebUrl[k]=null});
- try{if(wl)wl.release()}catch(e){}wl=null;try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}zeichne()}
+ try{if(wl)wl.release()}catch(e){}wl=null;try{if(document.fullscreenElement)document.exitFullscreen();else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}zeichne()}
 function zeigeLeiste(){show.classList.add('leiste');clearTimeout(leisteT);leisteT=setTimeout(()=>show.classList.remove('leiste'),4000)}
 $('#leiste').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#leiste').addEventListener('click',e=>{const a=e.target.closest('button');if(!a)return;zeigeLeiste();const k=a.dataset.a;
