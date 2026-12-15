@@ -86,10 +86,16 @@ function pruefeAuswahl(fs){return new Promise(fertig=>{if(fs.length<2)return fer
 waehler.onchange=async()=>{let fs=[...waehler.files].filter(f=>f.type.startsWith('image/')||/\.(jpe?g|png|heic|heif|webp|gif)$/i.test(f.name));if(!fs.length||ansicht.art!=='album')return;
  fs=await pruefeAuswahl(fs);if(!fs.length)return;
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- const p=document.createElement('div');p.className='fortschritt';document.body.append(p);let n=0,fehler=0;const basis=Date.now();
+ const p=document.createElement('div');p.className='fortschritt';document.body.append(p);let n=0,fehler=0,doppelt=0;const basis=Date.now();
+ // Doppel im selben Album vermeiden: erst Größe vergleichen, nur bei gleicher Größe den Inhalt (Prüfsumme)
+ const vorhanden=new Map();for(const b of await bilderVon(ansicht.id)){const l=vorhanden.get(b.groesse)||[];l.push(b);vorhanden.set(b.groesse,l)}
  for(const f of fs){p.innerHTML=`Fotos werden übernommen … ${n} von ${fs.length}<i style="width:${n/fs.length*100}%"></i>`;
-  try{const mini=await miniBild(f),m=await masse(f);await speichereBild({album:ansicht.id,name:f.name,typ:f.type||'image/jpeg',datum:f.lastModified||Date.now(),groesse:f.size,pos:basis+n,blob:f,mini,breite:m.breite,hoehe:m.hoehe,gifMs:await gifDauer(f),gifEndlos:await gifEndlos(f)})}catch(e){fehler++}n++}
- p.innerHTML=`${fs.length-fehler} Fotos übernommen${fehler?`, ${fehler} ließen sich nicht lesen`:''}.<i style="width:100%"></i>`;setTimeout(()=>p.remove(),2500);zeichne()};
+  try{const gleich=vorhanden.get(f.size);let h=null;
+   if(gleich){h=await pruefsumme(f);let schon=false;for(const b of gleich){if(!b.hash){try{b.hash=await pruefsumme(b.blob);if(b.id)await speichereBild(b)}catch(e){}}if(b.hash===h){schon=true;break}}if(schon){doppelt++;n++;continue}}
+   const mini=await miniBild(f),m=await masse(f),neu={album:ansicht.id,name:f.name,typ:f.type||'image/jpeg',datum:f.lastModified||Date.now(),groesse:f.size,pos:basis+n,blob:f,mini,breite:m.breite,hoehe:m.hoehe,gifMs:await gifDauer(f),gifEndlos:await gifEndlos(f)};
+   if(h)neu.hash=h;await speichereBild(neu);const l=vorhanden.get(f.size)||[];l.push(neu);vorhanden.set(f.size,l)}catch(e){fehler++}n++}
+ const neuN=fs.length-fehler-doppelt;p.innerHTML=`${neuN} ${neuN===1?'Foto':'Fotos'} übernommen${doppelt?`, ${doppelt} schon im Album – übersprungen`:''}${fehler?`, ${fehler} ließen sich nicht lesen`:''}.<i style="width:100%"></i>`;setTimeout(()=>p.remove(),doppelt||fehler?4000:2500);zeichne()};
+async function pruefsumme(blob){const d=await crypto.subtle.digest('SHA-256',await blob.arrayBuffer());return [...new Uint8Array(d)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 
 // ---------- Dia-Show ----------
 let gifT=null,liste=[],idx=0,timer=null,pausiert=false,aktiv='A',ebUrl={A:null,B:null},nr=0,wl=null,leisteT=null,menuOffen=false;
