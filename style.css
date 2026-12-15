@@ -1,0 +1,67 @@
+:root{--bg:#0d0f14;--karte:#1a1e27;--linie:#2c3240;--text:#eef1f7;--leise:#9aa3b5;--akzent:#ff7a45;--ueb:.8s}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button,img,.ebene{-webkit-touch-callout:none}
+main{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-size:28px;margin:6px 0 16px;display:flex;align-items:center;gap:10px}
+h1 .zurueck{font-size:30px;line-height:1;padding:0 6px 0 0;color:var(--akzent)}
+h1 .rechts{margin-left:auto;display:flex;gap:6px}
+.knopf{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:10px 14px;font-size:15px}
+.knopf.haupt{background:var(--akzent);border-color:var(--akzent);color:#1a0c05;font-weight:700}
+.rund{width:40px;height:40px;border-radius:50%;background:var(--karte);border:1px solid var(--linie);font-size:18px}
+.alben{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.album{background:var(--karte);border:1px solid var(--linie);border-radius:16px;overflow:hidden;text-align:left;padding:0}
+.album .bild{aspect-ratio:4/3;background:#222 center/cover no-repeat}
+.album .txt{padding:8px 10px 10px}.album b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.album span{color:var(--leise);font-size:13px}
+.album.neu{display:flex;align-items:center;justify-content:center;min-height:150px;font-size:40px;color:var(--leise)}
+.aktionen{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px}
+.raster button{aspect-ratio:1;background:#222 center/cover no-repeat;border-radius:6px;padding:0;position:relative}
+.raster .stern{position:absolute;right:4px;top:2px;color:#ffd36b;font-size:18px;text-shadow:0 1px 3px #000}
+.raster .gif{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:1px 4px;border-radius:4px}
+.leer{color:var(--leise);padding:30px 4px;text-align:center}
+.fortschritt{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:var(--karte);border:1px solid var(--linie);border-radius:14px;padding:12px 14px;z-index:30}
+.fortschritt i{display:block;height:6px;border-radius:3px;background:var(--akzent);margin-top:8px;transition:width .2s}
+
+/* Dia-Show */
+#show{position:fixed;inset:0;background:#000;z-index:10;overflow:hidden;touch-action:none}
+.ebene{position:absolute;inset:0;opacity:0;transition:opacity var(--ueb) ease-in-out;will-change:opacity}
+.ebene.an{opacity:1}
+.ebene img{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center}
+#show.fuellen .ebene img{object-fit:cover}
+#show.zoom .ebene.an img{animation:zoom var(--dauer,6s) linear forwards}
+@keyframes zoom{from{transform:scale(1)}to{transform:scale(1.07)}}
+#leiste{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);display:flex;gap:8px;background:rgba(20,22,28,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:999px;padding:6px;opacity:0;pointer-events:none;transition:opacity .25s}
+#show.leiste #leiste{opacity:1;pointer-events:auto}
+#leiste button{width:50px;height:50px;border-radius:50%;font-size:22px;color:#fff}
+#leiste button:active{background:rgba(255,255,255,.15)}
+#pausiert{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:rgba(20,22,28,.7);padding:6px 14px;border-radius:999px;font-size:14px;color:#fff}
+
+/* Rotton und Helligkeit – liegen über allem, auch über den Menüs */
+#toenung{position:fixed;inset:0;pointer-events:none;z-index:50;background:#ff3a1a;mix-blend-mode:color;opacity:0}
+#dimmer{position:fixed;inset:0;pointer-events:none;z-index:51;background:#000;opacity:0}
+
+/* Dialoge */
+#dialog{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#dialog[hidden]{display:none}
+.blatt{width:100%;max-width:520px;background:var(--karte);border-radius:20px 20px 0 0;padding:14px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:88vh;overflow:auto;border-top:1px solid var(--linie)}
+.blatt h2{font-size:18px;margin:4px 0 12px;display:flex;align-items:center}
+.blatt h2 button{margin-left:auto;font-size:15px;color:var(--akzent)}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:14px 6px;border-bottom:1px solid var(--linie);font-size:17px;text-align:left}
+.menu button:last-child{border-bottom:0}.menu .gefahr{color:#ff6b6b}
+.menu .sym{width:26px;text-align:center;font-size:20px}
+.feld{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--linie)}
+.feld small{display:block;color:var(--leise);font-size:12px}
+.feld input[type=number],.feld input[type=text]{width:96px;background:#0f1218;border:1px solid var(--linie);color:var(--text);border-radius:10px;padding:8px;font-size:17px;text-align:right}
+.feld input[type=text]{width:100%;text-align:left}
+.feld input[type=range]{width:46%;accent-color:var(--akzent)}
+.feld select{background:#0f1218;border:1px solid var(--linie);color:var(--text);border-radius:10px;padding:8px;font-size:15px}
+.schalter{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:15px;background:#3a4150;position:relative;transition:background .2s;flex:none}
+.schalter::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.schalter:checked{background:var(--akzent)}.schalter:checked::after{transform:translateX(20px)}
+.vorschau{width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#000;display:block;margin-bottom:6px}
+.zeile{display:flex;gap:8px;margin-top:12px}.zeile .knopf{flex:1}
+.info{color:var(--leise);font-size:14px;line-height:1.7}
+.hinweis{color:var(--leise);font-size:13px;margin:14px 2px 0}
+@media (prefers-reduced-motion:reduce){#show.zoom .ebene.an img{animation:none}}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dia-Show">
+<meta name="theme-color" content="#0d0f14">
+<title>Dia-Show</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Alle Fotos bleiben auf diesem Gerät (IndexedDB). Es wird nichts hochgeladen. -->
+<main id="app"></main>
+
+<section id="show" hidden>
+  <div class="ebene" id="ebA"><img alt=""></div>
+  <div class="ebene" id="ebB"><img alt=""></div>
+  <div id="leiste">
+    <button data-a="zurueck" aria-label="Zurück">‹</button>
+    <button data-a="pause" aria-label="Pause">❚❚</button>
+    <button data-a="weiter" aria-label="Weiter">›</button>
+    <button data-a="einst" aria-label="Einstellungen">⚙</button>
+    <button data-a="ende" aria-label="Beenden">✕</button>
+  </div>
+  <div id="pausiert" hidden>Pause</div>
+</section>
+
+<div id="toenung"></div>
+<div id="dimmer"></div>
+<div id="dialog" hidden></div>
+<input type="file" id="waehler" accept="image/*" multiple hidden>
+<script src="app.js"></script>
+</body>
+</html>
