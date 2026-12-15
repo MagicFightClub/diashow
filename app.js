@@ -119,13 +119,20 @@ async function starte(id,ab){const basis=id==='fav'?await alleFavs():await bilde
 // Steht das Bild oben/unten über, wird vor allem unten abgeschnitten (Köpfe bleiben drin).
 function einpassen(eb){const img=eb.querySelector('img'),w=img.naturalWidth,h=img.naturalHeight,W=show.clientWidth,H=show.clientHeight;
  let z=1,oy=50;if(!E.fuellen&&w&&h&&W&&H){const fit=Math.min(W/w,H/h),need=Math.max(W/w,H/h)/fit;
-  if(need>1.001){z=need<=1.25?need:1.12;if(w/h<W/H)oy=20}}
+  if(need>1.001){z=need<=1.25?need:1.12;if(w/h<W/H)oy=0}}
  eb.style.setProperty('--z',z.toFixed(4));eb.style.setProperty('--oy',oy+'%')}
 addEventListener('resize',()=>{if(!show.hidden)['A','B'].forEach(k=>einpassen($('#eb'+k)))});
+// Sanft heranzoomen: 5 s gleichmäßig (1,5× so schnell wie früher), danach immer langsamer, ab ~30 s fast Stillstand
+const ZV=.0155,ZT=7;
+function zoomWert(t){return 1+(t<=5?ZV*t:ZV*5+ZV*ZT*(1-Math.exp(-(t-5)/ZT)))}
+function zoomeSanft(img){img.getAnimations().forEach(a=>a.cancel());
+ if(!E.zoom||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const L=60,f=[];for(let t=0;t<=L;t+=t<10?.5:2)f.push({transform:`scale(${zoomWert(t).toFixed(5)})`,offset:t/L});
+ img.animate(f,{duration:L*1000,fill:'forwards',easing:'linear'})}
 async function zeige(i){if(!liste.length)return ende();const n=liste.length;i=((i%n)+n)%n;idx=i;const meine=++nr,neu=aktiv==='A'?'B':'A',eb=$('#eb'+neu),img=eb.querySelector('img');
  clearTimeout(timer);const u=URL.createObjectURL(liste[i].blob);img.src=u;try{await img.decode()}catch(e){}
  if(meine!==nr){URL.revokeObjectURL(u);return}
- img.style.animation='none';void img.offsetWidth;img.style.animation='';einpassen(eb);
+ zoomeSanft(img);einpassen(eb);
  eb.classList.add('an');$('#eb'+aktiv).classList.remove('an');const alt=aktiv;aktiv=neu;
  clearInterval(gifT);const g=liste[i];if(g.gifMs&&g.gifEndlos===false)gifT=setInterval(()=>{const u2=URL.createObjectURL(g.blob),vorher=ebUrl[neu];img.src=u2;ebUrl[neu]=u2;if(vorher)setTimeout(()=>URL.revokeObjectURL(vorher),1000)},g.gifMs);
  setTimeout(()=>{if(ebUrl[alt]&&aktiv!==alt){URL.revokeObjectURL(ebUrl[alt]);ebUrl[alt]=null}},(+E.ueb+.2)*1000);if(ebUrl[neu])URL.revokeObjectURL(ebUrl[neu]);ebUrl[neu]=u;plane()}
