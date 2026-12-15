@@ -22,7 +22,7 @@ const alleBilder=()=>tx('bilder','readonly',s=>s.getAll());
 const alleFavs=async()=>((await alleBilder())||[]).filter(b=>b.fav).sort((a,b)=>(a.favZeit||0)-(b.favZeit||0));
 let E={...STD};try{Object.assign(E,JSON.parse(localStorage.getItem('dia-einst')||'{}'))}catch(e){}
 function merkeE(){try{localStorage.setItem('dia-einst',JSON.stringify(E))}catch(e){}wendeAn()}
-function wendeAn(){const s=E.rot/100;$('#toenung').style.opacity=Math.pow(s,.6).toFixed(3);$('#dimmer').style.opacity=((100-E.hell)/100).toFixed(3);
+function wendeAn(){const s=E.rot/100;$('#toenung').style.opacity=Math.pow(s,.8).toFixed(3);$('#dimmer').style.opacity=((100-E.hell)/100).toFixed(3);
  const r=document.documentElement.style;r.setProperty('--ueb',Math.max(0,+E.ueb)+'s');r.setProperty('--dauer',(+E.dauer+ +E.ueb)+'s');
  show.classList.toggle('fuellen',!!E.fuellen);show.classList.toggle('zoom',!!E.zoom)}
 
@@ -115,10 +115,17 @@ async function starte(id,ab){const basis=id==='fav'?await alleFavs():await bilde
  // Vollbild: iPad kennt nur die webkit-Variante; das iPhone erlaubt Web-Apps keinen echten Vollbildmodus
  try{const d=document.documentElement;if(!document.fullscreenElement&&!document.webkitFullscreenElement){if(d.requestFullscreen)d.requestFullscreen().catch(()=>{});else if(d.webkitRequestFullscreen)d.webkitRequestFullscreen()}}catch(e){}
  wach();zeige(idx)}
+// Schwarze Ränder verkleinern: reichen bis 25 % Vergrößerung zum Füllen, wird gefüllt, sonst 12 % vergrößert.
+// Steht das Bild oben/unten über, wird vor allem unten abgeschnitten (Köpfe bleiben drin).
+function einpassen(eb){const img=eb.querySelector('img'),w=img.naturalWidth,h=img.naturalHeight,W=show.clientWidth,H=show.clientHeight;
+ let z=1,oy=50;if(!E.fuellen&&w&&h&&W&&H){const fit=Math.min(W/w,H/h),need=Math.max(W/w,H/h)/fit;
+  if(need>1.001){z=need<=1.25?need:1.12;if(w/h<W/H)oy=20}}
+ eb.style.setProperty('--z',z.toFixed(4));eb.style.setProperty('--oy',oy+'%')}
+addEventListener('resize',()=>{if(!show.hidden)['A','B'].forEach(k=>einpassen($('#eb'+k)))});
 async function zeige(i){if(!liste.length)return ende();const n=liste.length;i=((i%n)+n)%n;idx=i;const meine=++nr,neu=aktiv==='A'?'B':'A',eb=$('#eb'+neu),img=eb.querySelector('img');
  clearTimeout(timer);const u=URL.createObjectURL(liste[i].blob);img.src=u;try{await img.decode()}catch(e){}
  if(meine!==nr){URL.revokeObjectURL(u);return}
- img.style.animation='none';void img.offsetWidth;img.style.animation='';
+ img.style.animation='none';void img.offsetWidth;img.style.animation='';einpassen(eb);
  eb.classList.add('an');$('#eb'+aktiv).classList.remove('an');const alt=aktiv;aktiv=neu;
  clearInterval(gifT);const g=liste[i];if(g.gifMs&&g.gifEndlos===false)gifT=setInterval(()=>{const u2=URL.createObjectURL(g.blob),vorher=ebUrl[neu];img.src=u2;ebUrl[neu]=u2;if(vorher)setTimeout(()=>URL.revokeObjectURL(vorher),1000)},g.gifMs);
  setTimeout(()=>{if(ebUrl[alt]&&aktiv!==alt){URL.revokeObjectURL(ebUrl[alt]);ebUrl[alt]=null}},(+E.ueb+.2)*1000);if(ebUrl[neu])URL.revokeObjectURL(ebUrl[neu]);ebUrl[neu]=u;plane()}
@@ -200,7 +207,7 @@ async function einstellungen(inShow){if(inShow){menuOffen=true;clearTimeout(time
   <div class="feld"><span>Passend zur Ausrichtung<small>hochkant gehalten nur Hochformat-Bilder, quer nur Querformat</small></span><input type="checkbox" class="schalter" ${E.ausrichtung?'checked':''} data-k="ausrichtung"></div>
   <div class="feld"><span>Bildschirm füllen<small>schneidet Ränder ab statt schwarzer Balken</small></span><input type="checkbox" class="schalter" ${E.fuellen?'checked':''} data-k="fuellen"></div>
   <div class="feld"><span>Sanft heranzoomen</span><input type="checkbox" class="schalter" ${E.zoom?'checked':''} data-k="zoom"></div>
-  <div class="feld"><span>Rotton<small>schiebt alles ins Rötliche</small></span><input type="range" min="0" max="100" value="${E.rot}" data-k="rot"></div>
+  <div class="feld"><span>Abendlicht<small>warmer Ton wie der Nachtmodus</small></span><input type="range" min="0" max="100" value="${E.rot}" data-k="rot"></div>
   <div class="feld"><span>Helligkeit</span><input type="range" min="20" max="100" value="${E.hell}" data-k="hell"></div>
   <p class="hinweis">Alle Fotos bleiben auf diesem Gerät – es wird nichts hochgeladen. ${platz}</p>`,()=>{if(inShow){menuOffen=false;plane()}});
  m.querySelector('[data-z]').onclick=schliesse;

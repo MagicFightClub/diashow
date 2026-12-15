@@ -37,6 +37,7 @@ h1 .rechts{margin-left:auto;display:flex;gap:6px}
 #show{position:fixed;inset:0;background:#000;z-index:10;overflow:hidden;touch-action:none}
 .ebene{position:absolute;inset:0;opacity:0;transition:opacity var(--ueb) ease-in-out;will-change:opacity}
 .ebene.an{opacity:1}
+.ebene{transform:scale(var(--z,1));transform-origin:50% var(--oy,50%)}
 .ebene img{width:100%;height:100%;object-fit:contain;display:block;transform-origin:center}
 #show.fuellen .ebene img{object-fit:cover}
 #show.zoom .ebene.an img{animation:zoom var(--dauer,6s) linear forwards}
@@ -48,7 +49,7 @@ h1 .rechts{margin-left:auto;display:flex;gap:6px}
 #pausiert{position:absolute;top:calc(env(safe-area-inset-top) + 16px);left:50%;transform:translateX(-50%);background:rgba(20,22,28,.7);padding:6px 14px;border-radius:999px;font-size:14px;color:#fff}
 
 /* Rotton und Helligkeit – liegen über allem, auch über den Menüs */
-#toenung{position:fixed;inset:0;pointer-events:none;z-index:50;background:#ff3a1a;mix-blend-mode:color;opacity:0}
+#toenung{position:fixed;inset:0;pointer-events:none;z-index:50;background:#ff9a3c;mix-blend-mode:multiply;opacity:0}/* wie Nachtmodus: Blau wegnehmen, warmes Orange statt Umfärben */
 #dimmer{position:fixed;inset:0;pointer-events:none;z-index:51;background:#000;opacity:0}
 
 /* Dialoge */
